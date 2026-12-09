@@ -10,3 +10,11 @@ const outFile = path.extname(outDir) === ".txt" ? outDir : path.join(outDir, "en
 
 fs.mkdirSync(path.dirname(outFile), { recursive: true });
 fs.writeFileSync(outFile, story, "utf8");
+
+// Read-back verification: fail loudly if the write was short or corrupted.
+const written = fs.readFileSync(outFile, "utf8");
+if (written !== story) {
+  throw new Error(
+    `entry.txt verification failed: wrote ${story.length} chars, read back ${written.length} chars`,
+  );
+}
